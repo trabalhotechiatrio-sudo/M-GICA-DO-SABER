@@ -283,7 +283,7 @@ export default function MagicaDoSaberApp() {
 
       {/* Colorful Header */}
       <header className="sticky top-0 z-40 bg-gradient-to-r from-[#FFC4DC]/95 via-[#FFE89E]/95 to-[#B8E2FF]/95 backdrop-blur-xs border-b-3 border-[#F58BB2]">
-        <div className="max-w-6xl mx-auto px-3 sm:px-6 h-16 flex items-center justify-between gap-2 sm:gap-4">
+        <div className="max-w-6xl mx-auto px-2.5 sm:px-6 h-16 flex items-center justify-between gap-1.5 sm:gap-4">
           {/* Zone 1: Brand Logo + Title */}
           <button
             type="button"
@@ -291,9 +291,9 @@ export default function MagicaDoSaberApp() {
               playKawaiiSound('click', sfxEnabled);
               updateNavigationState(null, null);
             }}
-            className="flex items-center gap-2.5 font-display text-base sm:text-xl font-bold text-[#3D2C3E] whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D94E7A] rounded-xl px-1"
+            className="flex items-center gap-2 font-display text-sm sm:text-xl font-bold text-[#3D2C3E] whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D94E7A] rounded-xl px-1"
           >
-            <span className="w-9 h-9 sm:w-10 sm:h-10 rounded-full overflow-hidden border-2 border-[#F49EB6] shadow-2xs shrink-0 inline-block bg-white">
+            <span className="w-8 h-8 sm:w-10 sm:h-10 rounded-full overflow-hidden border-2 border-[#F49EB6] shadow-2xs shrink-0 inline-block bg-white">
               <img
                 src={MASCOT_LOGO_SRC}
                 alt="Logo Mágica do Saber"
@@ -339,13 +339,13 @@ export default function MagicaDoSaberApp() {
           </nav>
 
           {/* Zone 3: Separate Music, SFX & Voice Controls + Star Counter */}
-          <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
+          <div className="flex items-center gap-1 sm:gap-2 shrink-0">
             <button
               type="button"
               onClick={handleToggleMusic}
               aria-label={musicEnabled ? 'Desligar música de fundo' : 'Ligar música de fundo'}
               title={musicEnabled ? 'Desligar música' : 'Ligar música'}
-              className={`kawaii-btn inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-full border-2 text-xs font-extrabold whitespace-nowrap cursor-pointer ${
+              className={`kawaii-btn inline-flex items-center gap-1.5 px-2 sm:px-3 py-1.5 rounded-full border-2 text-xs font-extrabold whitespace-nowrap cursor-pointer ${
                 musicEnabled
                   ? 'bg-[#E5D4FF] hover:bg-[#D7BFFF] border-[#C1A1FA] text-[#532B94]'
                   : 'bg-white hover:bg-[#F7F2F5] border-[#DFD2D9] text-[#7D687E]'
@@ -360,7 +360,7 @@ export default function MagicaDoSaberApp() {
               onClick={handleToggleSfx}
               aria-label={sfxEnabled ? 'Desligar efeitos sonoros' : 'Ligar efeitos sonoros'}
               title={sfxEnabled ? 'Desligar efeitos sonoros' : 'Ligar efeitos sonoros'}
-              className={`kawaii-btn inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-full border-2 text-xs font-extrabold whitespace-nowrap cursor-pointer ${
+              className={`kawaii-btn inline-flex items-center gap-1.5 px-2 sm:px-3 py-1.5 rounded-full border-2 text-xs font-extrabold whitespace-nowrap cursor-pointer ${
                 sfxEnabled
                   ? 'bg-[#C2E7FF] hover:bg-[#A6DAFC] border-[#86CBFA] text-[#16588E]'
                   : 'bg-white hover:bg-[#F7F2F5] border-[#DFD2D9] text-[#7D687E]'
@@ -379,7 +379,7 @@ export default function MagicaDoSaberApp() {
               onClick={handleToggleVoice}
               aria-label={voiceEnabled ? 'Desligar voz do amiguinho' : 'Ligar voz do amiguinho'}
               title={voiceEnabled ? 'Desligar voz do amiguinho' : 'Ligar voz do amiguinho'}
-              className={`kawaii-btn inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-full border-2 text-xs font-extrabold whitespace-nowrap cursor-pointer ${
+              className={`kawaii-btn inline-flex items-center gap-1.5 px-2 sm:px-3 py-1.5 rounded-full border-2 text-xs font-extrabold whitespace-nowrap cursor-pointer ${
                 voiceEnabled
                   ? 'bg-[#FFF4BD] hover:bg-[#FCEB9C] border-[#F0D15A] text-[#6E5104]'
                   : 'bg-white hover:bg-[#F7F2F5] border-[#DFD2D9] text-[#7D687E]'
@@ -399,7 +399,7 @@ export default function MagicaDoSaberApp() {
                 playKawaiiSound('click', sfxEnabled);
                 setAlbumOpen(true);
               }}
-              className="kawaii-btn inline-flex items-center gap-1.5 px-3 sm:px-4 py-1.5 rounded-full bg-[#FFD6E0] hover:bg-[#FFC2D1] border-2 border-[#F49EB6] text-[#8F2449] font-extrabold text-xs sm:text-sm whitespace-nowrap shrink-0 cursor-pointer"
+              className="kawaii-btn inline-flex items-center gap-1 px-2.5 sm:px-4 py-1.5 rounded-full bg-[#FFD6E0] hover:bg-[#FFC2D1] border-2 border-[#F49EB6] text-[#8F2449] font-extrabold text-xs sm:text-sm whitespace-nowrap shrink-0 cursor-pointer"
             >
               <KawaiiStarIcon className="w-4 h-4 sm:w-5 sm:h-5 shrink-0" />
               <span className="tabular-nums">

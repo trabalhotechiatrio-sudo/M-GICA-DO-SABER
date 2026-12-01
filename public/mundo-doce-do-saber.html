@@ -1426,7 +1426,7 @@
     function pickMatchRight(id) {
       if (!state.matchLeft || state.matchedIds.includes(id)) return;
       if (state.matchLeft === id) {
-        state.matchedIds.push(id); state.matchLeft = null; state.status = 'correct'; playFx('correct'); launchConfetti();
+        state.matchedIds.push(id); state.matchLeft = null; state.status = 'correct'; state.showHint = false; playFx('correct'); launchConfetti();
         reactMouse('celebrate');
         saveCurrentGameSession(); earnStars(1);
       } else {
@@ -1440,7 +1440,7 @@
     function nextMatchRound(roundsLen) {
       playFx('click');
       if (state.matchRound + 1 < roundsLen) {
-        state.matchRound += 1; state.matchedIds = []; state.matchLeft = null; state.status = 'idle';
+        state.matchRound += 1; state.matchedIds = []; state.matchLeft = null; state.status = 'idle'; state.showHint = false;
         saveCurrentGameSession();
       } else {
         state.score = Math.max(10 - Math.floor(state.mistakes / 2), 5);
@@ -1448,6 +1448,13 @@
         reactMouse('party');
         earnStars(2, `${state.gradeId}-${state.gameId}`, state.score);
       }
+      render();
+    }
+
+    function toggleHint(msg) {
+      playFx('click');
+      state.showHint = !state.showHint;
+      if (state.showHint && msg) reactMouse('thinking', `Dica: ${msg}`);
       render();
     }
 
@@ -1465,7 +1472,7 @@
       const meta = titles[state.gameId];
 
       const buddyBanner = `
-        <div class="rounded-3xl border-3 px-4 py-3 flex flex-col sm:flex-row items-center gap-4 shadow-md ${
+        <div class="rounded-3xl border-3 px-3.5 py-2.5 sm:px-4 sm:py-3 flex flex-wrap sm:flex-nowrap items-center gap-3 sm:gap-4 shadow-md ${
           state.mouseMood === 'celebrate' || state.mouseMood === 'party'
             ? 'bg-gradient-to-r from-[#FFE066] via-[#8AEBC0] to-[#FFA6C9] border-[#19A86A]'
             : state.mouseMood === 'oops'
@@ -1474,17 +1481,17 @@
             ? 'bg-gradient-to-r from-[#D7BFFF] to-[#FFE89E] border-[#8548E8]'
             : 'bg-gradient-to-r from-[#B8E2FF] via-[#FFE6F0] to-[#FFF0A6] border-[#1F90E0]'
         }">
-          <button onclick="tapBuddyMouse()" title="Toque no amiguinho para conversar!" class="kawaii-btn shrink-0 rounded-full bg-white p-1.5 border-2 border-[#3D2C3E]/15 cursor-pointer">
-            ${renderMouseSvg(state.mouseMood, 'w-20 h-20')}
+          <button onclick="tapBuddyMouse()" title="Toque no amiguinho para conversar!" class="kawaii-btn shrink-0 rounded-full bg-white p-1 sm:p-1.5 border-2 border-[#3D2C3E]/15 cursor-pointer">
+            ${renderMouseSvg(state.mouseMood, 'w-14 h-14 sm:w-20 sm:h-20')}
           </button>
-          <div class="flex-1 text-center sm:text-left space-y-1">
-            <div class="flex flex-wrap items-center justify-center sm:justify-start gap-2">
+          <div class="flex-1 min-w-[160px] text-left space-y-1">
+            <div class="flex flex-wrap items-center gap-2">
               <span class="text-xs font-extrabold uppercase tracking-wide text-[#8A1143] bg-white px-2.5 py-0.5 rounded-full border border-[#E84D8A]">🐱 Gatinha Mágica</span>
               ${state.streak >= 2 ? `<span class="text-xs font-extrabold text-[#6B4800] bg-[#FFE066] px-2.5 py-0.5 rounded-full border border-[#E59F00]">🔥 ${state.streak} seguidos!</span>` : ''}
             </div>
-            <p class="font-display text-base sm:text-lg font-semibold text-[#3D2C3E] leading-snug">“${state.mouseSpeech}”</p>
+            <p class="font-display text-sm sm:text-lg font-semibold text-[#3D2C3E] leading-snug">“${state.mouseSpeech}”</p>
           </div>
-          <button onclick="tapBuddyMouse()" class="kawaii-btn px-3.5 py-2 rounded-full bg-[#FFE066] hover:bg-[#FFD43B] border-2 border-[#E59F00] text-[#5C3D00] text-xs font-extrabold cursor-pointer shrink-0">🗣️ Falar!</button>
+          <button onclick="tapBuddyMouse()" class="kawaii-btn px-3 sm:px-3.5 py-1.5 sm:py-2 rounded-full bg-[#FFE066] hover:bg-[#FFD43B] border-2 border-[#E59F00] text-[#5C3D00] text-xs font-extrabold cursor-pointer shrink-0 ml-auto">🗣️ Falar!</button>
         </div>`;
 
       if (state.finished) {
@@ -1506,13 +1513,19 @@
 
       let bodyHtml = ''; let pct = 10;
 
+      const escHint = (str) => String(str || '').replace(/\\/g, '\\\\').replace(/'/g, "\\'").replace(/"/g, '&quot;');
+
       if (state.gameId === 'pt-quiz' || state.gameId === 'mat-quiz') {
         const list = state.gameId === 'pt-quiz' ? grade.ptQuiz : grade.matQuiz;
         const q = list[state.step];
         pct = ((state.step + (state.status === 'correct' ? 1 : 0)) / list.length) * 100;
-        bodyHtml = `<div class="bg-gradient-to-b from-[#FFD4E5] via-[#FFF0F6] to-[#FFE7B3] rounded-3xl border-3 border-[#E84D8A] p-6 sm:p-8 space-y-5">
+        bodyHtml = `<div class="bg-gradient-to-b from-[#FFD4E5] via-[#FFF0F6] to-[#FFE7B3] rounded-3xl border-3 border-[#E84D8A] p-4 sm:p-8 space-y-5">
           ${q.passage ? `<div class="bg-[#FFF6CC] border-2 border-[#F2D15B] rounded-2xl p-4 font-semibold">${q.passage}</div>` : ''}
-          <div class="flex items-center gap-4"><div class="w-16 h-16 shrink-0 rounded-2xl bg-[#FFF4BD] border-2 border-[#F2D15B] flex items-center justify-center text-3xl">${q.emoji}</div><h3 class="font-display text-xl sm:text-2xl font-bold">${q.prompt}</h3></div>
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div class="flex items-center gap-3 sm:gap-4"><div class="w-14 h-14 sm:w-16 sm:h-16 shrink-0 rounded-2xl bg-[#FFF4BD] border-2 border-[#F2D15B] flex items-center justify-center text-3xl">${q.emoji}</div><h3 class="font-display text-xl sm:text-2xl font-bold">${q.prompt}</h3></div>
+            ${state.status !== 'correct' ? `<button onclick="toggleHint('${escHint(q.hint)}')" class="kawaii-btn self-start sm:self-center px-3.5 py-2 rounded-full bg-[#FFF4BD] hover:bg-[#FCEB9C] border-2 border-[#F0D15A] text-[#6E5104] text-xs font-extrabold cursor-pointer shrink-0">💡 ${state.showHint ? 'Esconder Dica' : 'Dica'}</button>` : ''}
+          </div>
+          ${state.showHint && state.status !== 'correct' ? `<div class="animate-pop-in rounded-2xl bg-[#FFFBE6] border-2 border-[#F5DF7D] p-3 text-sm font-semibold text-[#6E5104]">💡 Dica mágica: ${q.hint}</div>` : ''}
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">${q.options.map((opt, idx) => {
             let cls = 'bg-[#FFF4F8] border-[#F49EB6] hover:bg-[#FFD6E6]';
             if (state.status === 'correct' && idx === q.correct) cls = 'bg-[#D4F8E8] border-[#42B883] text-[#115E3C]';
@@ -1520,10 +1533,9 @@
             return `<button onclick="pickQuizOption(${idx})" class="kawaii-btn min-h-[54px] px-5 py-3 rounded-full border-2 font-bold text-left cursor-pointer ${cls}">${String.fromCharCode(65 + idx)}) ${opt}</button>`;
           }).join('')}</div>
           <div class="flex flex-wrap items-center justify-between gap-3">
-            <div>${state.status === 'correct' ? '<span class="px-4 py-2 rounded-2xl bg-[#D4F8E8] text-[#146B48] font-extrabold">Muito bem! ✨🎀</span>' : state.status === 'wrong' ? '<span class="px-4 py-2 rounded-2xl bg-[#FFF0F4] text-[#9C2D54] font-bold">Quase lá, tente de novo! 🌸</span>' : ''}${state.status !== 'correct' ? `<button onclick="state.showHint=!state.showHint;render()" class="ml-2 px-4 py-2 rounded-full bg-[#FFF4BD] border border-[#F0D15A] text-sm font-bold cursor-pointer">💡 Dica</button>` : ''}</div>
+            <div class="flex flex-wrap items-center gap-2">${state.status === 'correct' ? '<span class="px-4 py-2 rounded-2xl bg-[#D4F8E8] text-[#146B48] font-extrabold">Muito bem! ✨🎀</span>' : state.status === 'wrong' ? '<span class="px-4 py-2 rounded-2xl bg-[#FFF0F4] text-[#9C2D54] font-bold">Quase lá, tente de novo! 🌸</span>' : ''}${state.status !== 'correct' ? `<button onclick="toggleHint('${escHint(q.hint)}')" class="px-4 py-2 rounded-full bg-[#FFF4BD] border-2 border-[#F0D15A] text-[#6E5104] text-sm font-extrabold cursor-pointer">💡 ${state.showHint ? 'Esconder Dica' : 'Preciso de uma Dica'}</button>` : ''}</div>
             ${state.status === 'correct' ? `<button onclick="nextStep(${list.length})" class="kawaii-btn px-6 py-3 rounded-full bg-[#D94E7A] text-white font-extrabold cursor-pointer">Próxima →</button>` : ''}
           </div>
-          ${state.showHint && state.status !== 'correct' ? `<div class="rounded-2xl bg-[#FFFBE6] border-2 border-[#F5DF7D] p-3 text-sm font-semibold">💡 ${q.hint}</div>` : ''}
         </div>`;
       } else if (state.gameId === 'pt-builder') {
         const c = grade.ptBuilder[state.step];
@@ -1531,22 +1543,28 @@
         const boardHtml = c.mode === 'missing'
           ? `<div class="font-display text-2xl sm:text-4xl font-bold flex flex-wrap items-center justify-center gap-2"><span>${c.prefix}</span><span class="px-4 py-1 rounded-2xl border-2 ${state.status === 'correct' ? 'bg-[#D4F8E8] border-[#42B883]' : 'bg-[#FFF4BD] border-[#E8C547]'}">${state.selectedOption || '?'}</span><span>${c.suffix}</span></div>`
           : `<div class="flex flex-wrap gap-3 justify-center">${c.target.map((_, sIdx) => { const tIdx = state.assembled[sIdx]; return `<div class="min-w-[72px] h-14 px-4 rounded-2xl border-2 font-display text-xl font-bold flex items-center justify-center ${tIdx !== undefined ? 'bg-[#FFF4BD] border-[#F0D66D]' : 'bg-white border-dashed border-[#C7A9F7] text-[#9A85B5]'}">${tIdx !== undefined ? c.tiles[tIdx] : '?'}</div>`; }).join('')}</div>`;
-        bodyHtml = `<div class="bg-gradient-to-b from-[#DEC9FF] via-[#EFE5FF] to-[#FFE0EE] rounded-3xl border-3 border-[#8548E8] p-6 sm:p-8 space-y-6">
-          <div class="flex items-center gap-4"><div class="w-16 h-16 rounded-2xl bg-[#E5D4FF] flex items-center justify-center text-4xl">${c.emoji}</div><div><p class="text-sm font-bold text-[#6E5670]">${c.instruction}</p><h3 class="font-display text-xl font-bold">${c.mode === 'missing' ? 'Clique na fichinha certa!' : 'Clique nas sílabas na ordem!'}</h3></div></div>
+        bodyHtml = `<div class="bg-gradient-to-b from-[#DEC9FF] via-[#EFE5FF] to-[#FFE0EE] rounded-3xl border-3 border-[#8548E8] p-4 sm:p-8 space-y-5">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div class="flex items-center gap-3 sm:gap-4"><div class="w-14 h-14 sm:w-16 sm:h-16 shrink-0 rounded-2xl bg-[#E5D4FF] flex items-center justify-center text-3xl sm:text-4xl">${c.emoji}</div><div><p class="text-sm font-bold text-[#6E5670]">${c.instruction}</p><h3 class="font-display text-xl font-bold">${c.mode === 'missing' ? 'Clique na fichinha certa!' : 'Clique nas sílabas na ordem!'}</h3></div></div>
+            ${state.status !== 'correct' ? `<button onclick="toggleHint('${escHint(c.hint)}')" class="kawaii-btn self-start sm:self-center px-3.5 py-2 rounded-full bg-[#FFF4BD] hover:bg-[#FCEB9C] border-2 border-[#F0D15A] text-[#6E5104] text-xs font-extrabold cursor-pointer shrink-0">💡 ${state.showHint ? 'Esconder Dica' : 'Dica'}</button>` : ''}
+          </div>
+          ${state.showHint && state.status !== 'correct' ? `<div class="animate-pop-in rounded-2xl bg-[#FFFBE6] border-2 border-[#F5DF7D] p-3 text-sm font-semibold text-[#6E5104]">💡 Dica mágica: ${c.hint}</div>` : ''}
           <div class="bg-[#FFFDF9] border-2 border-dashed border-[#C7A9F7] rounded-3xl p-6 min-h-[100px] flex items-center justify-center">${boardHtml}</div>
           <div class="flex flex-wrap justify-center gap-3">${c.tiles.map((t, tIdx) => { const used = c.mode === 'syllables' && state.assembled.includes(tIdx); return `<button ${used ? 'disabled' : ''} onclick="pickBuilderTile(${tIdx})" class="kawaii-btn min-w-[76px] min-h-[54px] px-5 py-3 rounded-full border-2 font-display text-lg font-bold ${used ? 'opacity-40 cursor-not-allowed bg-gray-100' : 'bg-[#FFF0F6] hover:bg-[#FFD6E0] border-[#F4B8CC] cursor-pointer'}">${t}</button>`; }).join('')}</div>
           <div class="flex flex-wrap items-center justify-between gap-3">
-            <div class="flex flex-wrap items-center gap-2">${state.status === 'correct' ? '<span class="px-4 py-2 rounded-2xl bg-[#D4F8E8] text-[#146B48] font-extrabold">Muito bem! ✨🎀</span>' : state.status === 'wrong' ? '<span class="px-4 py-2 rounded-2xl bg-[#FFF0F4] text-[#9C2D54] font-bold">Quase lá, tente de novo! 🌸</span>' : ''}${c.mode === 'syllables' && state.assembled.length > 0 && state.status !== 'correct' ? `<button onclick="state.assembled=[];state.status='idle';saveCurrentGameSession();render()" class="px-4 py-2 rounded-full bg-[#F5EDF0] text-sm font-bold cursor-pointer">Limpar</button>` : ''}${state.status !== 'correct' ? `<button onclick="state.showHint=!state.showHint;render()" class="px-4 py-2 rounded-full bg-[#FFF4BD] border border-[#F0D15A] text-sm font-bold cursor-pointer">💡 Dica</button>` : ''}</div>
+            <div class="flex flex-wrap items-center gap-2">${state.status === 'correct' ? '<span class="px-4 py-2 rounded-2xl bg-[#D4F8E8] text-[#146B48] font-extrabold">Muito bem! ✨🎀</span>' : state.status === 'wrong' ? '<span class="px-4 py-2 rounded-2xl bg-[#FFF0F4] text-[#9C2D54] font-bold">Quase lá, tente de novo! 🌸</span>' : ''}${c.mode === 'syllables' && state.assembled.length > 0 && state.status !== 'correct' ? `<button onclick="state.assembled=[];state.status='idle';saveCurrentGameSession();render()" class="px-4 py-2 rounded-full bg-[#F5EDF0] text-sm font-bold cursor-pointer">Limpar</button>` : ''}${state.status !== 'correct' ? `<button onclick="toggleHint('${escHint(c.hint)}')" class="px-4 py-2 rounded-full bg-[#FFF4BD] border-2 border-[#F0D15A] text-[#6E5104] text-sm font-extrabold cursor-pointer">💡 ${state.showHint ? 'Esconder Dica' : 'Dica'}</button>` : ''}</div>
             ${state.status === 'correct' ? `<button onclick="nextStep(${grade.ptBuilder.length})" class="kawaii-btn px-6 py-3 rounded-full bg-[#D94E7A] text-white font-extrabold cursor-pointer">Próxima →</button>` : ''}
           </div>
-          ${state.showHint && state.status !== 'correct' ? `<div class="rounded-2xl bg-[#FFFBE6] border-2 border-[#F5DF7D] p-3 text-sm font-semibold">💡 ${c.hint}</div>` : ''}
         </div>`;
       } else if (state.gameId === 'pt-truefalse') {
         const c = grade.ptTrueFalse[state.step];
+        const tfTip = 'Leia a frase com calma! Observe a ortografia, os números ou o sentido da frase inteira.';
         pct = ((state.step + (state.status === 'correct' ? 1 : 0)) / grade.ptTrueFalse.length) * 100;
-        bodyHtml = `<div class="bg-gradient-to-b from-[#B8F7DA] via-[#E3FCF0] to-[#FFF2B2] rounded-3xl border-3 border-[#19A86A] p-6 sm:p-8 space-y-6 text-center">
-          <div class="mx-auto w-20 h-20 rounded-3xl bg-[#D4F8E8] flex items-center justify-center text-4xl">${c.emoji}</div>
+        bodyHtml = `<div class="bg-gradient-to-b from-[#B8F7DA] via-[#E3FCF0] to-[#FFF2B2] rounded-3xl border-3 border-[#19A86A] p-4 sm:p-8 space-y-5 text-center">
+          <div class="mx-auto w-16 h-16 sm:w-20 sm:h-20 rounded-3xl bg-[#D4F8E8] flex items-center justify-center text-3xl sm:text-4xl">${c.emoji}</div>
           <h3 class="font-display text-2xl sm:text-3xl font-bold max-w-xl mx-auto">${c.statement}</h3>
+          ${state.status !== 'correct' ? `<div><button onclick="toggleHint('${escHint(tfTip)}')" class="kawaii-btn px-3.5 py-2 rounded-full bg-[#FFF4BD] hover:bg-[#FCEB9C] border-2 border-[#F0D15A] text-[#6E5104] text-xs font-extrabold cursor-pointer">💡 ${state.showHint ? 'Esconder Dica' : 'Dica'}</button></div>` : ''}
+          ${state.showHint && state.status !== 'correct' ? `<div class="animate-pop-in rounded-2xl bg-[#FFFBE6] border-2 border-[#F5DF7D] p-3 text-sm font-semibold text-[#6E5104] text-left">💡 Dica mágica: ${tfTip}</div>` : ''}
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 max-w-lg mx-auto">
             <button onclick="pickTrueFalse(true)" class="kawaii-btn min-h-[58px] rounded-full border-2 font-display text-xl font-bold cursor-pointer ${state.status === 'correct' && state.selectedOption === true ? 'bg-[#D4F8E8] border-[#42B883] text-[#115E3C]' : state.status === 'wrong' && state.selectedOption === true ? 'bg-[#FFE5EC] border-[#E57393] animate-wobble' : 'bg-[#EEFCF5] hover:bg-[#D4F8E8] border-[#7ED9B2] text-[#146B48]'}">✓ Certo</button>
             <button onclick="pickTrueFalse(false)" class="kawaii-btn min-h-[58px] rounded-full border-2 font-display text-xl font-bold cursor-pointer ${state.status === 'correct' && state.selectedOption === false ? 'bg-[#D4F8E8] border-[#42B883] text-[#115E3C]' : state.status === 'wrong' && state.selectedOption === false ? 'bg-[#FFE5EC] border-[#E57393] animate-wobble' : 'bg-[#FFF0F4] hover:bg-[#FFD6E0] border-[#F59DB6] text-[#9C2D54]'}">✕ Errado</button>
@@ -1562,8 +1580,11 @@
         const rightSorted = pairs.length === 5 ? [pairs[2], pairs[4], pairs[0], pairs[3], pairs[1]] : [...pairs].reverse();
         pct = ((state.matchRound * 5 + state.matchedIds.length) / 10) * 100;
         const doneRound = state.matchedIds.length === pairs.length;
-        bodyHtml = `<div class="bg-gradient-to-b from-[#BDE4FF] via-[#E5F4FF] to-[#FFE1EE] rounded-3xl border-3 border-[#1F90E0] p-6 sm:p-8 space-y-6">
-          <div class="text-center"><h3 class="font-display text-xl sm:text-2xl font-bold">${state.gameId === 'pt-match' ? 'Ligue cada palavra ao seu par!' : 'Ligue cada conta ao resultado!'}</h3><p class="text-sm font-semibold text-[#6E5670]">1º clique na esquerda, depois na direita.</p></div>
+        const hintPair = (state.matchLeft && pairs.find((p) => p.id === state.matchLeft && !state.matchedIds.includes(p.id))) || pairs.find((p) => !state.matchedIds.includes(p.id));
+        const matchHint = hintPair ? `Ligue "${hintPair.left}" com "${hintPair.right}"!` : '';
+        bodyHtml = `<div class="bg-gradient-to-b from-[#BDE4FF] via-[#E5F4FF] to-[#FFE1EE] rounded-3xl border-3 border-[#1F90E0] p-4 sm:p-8 space-y-5">
+          <div class="text-center space-y-2"><h3 class="font-display text-xl sm:text-2xl font-bold">${state.gameId === 'pt-match' ? 'Ligue cada palavra ao seu par!' : 'Ligue cada conta ao resultado!'}</h3><p class="text-sm font-semibold text-[#6E5670]">1º clique na esquerda, depois na direita.</p>${!doneRound ? `<button onclick="toggleHint('${escHint(matchHint)}')" class="kawaii-btn px-3.5 py-2 rounded-full bg-[#FFF4BD] hover:bg-[#FCEB9C] border-2 border-[#F0D15A] text-[#6E5104] text-xs font-extrabold cursor-pointer">💡 ${state.showHint ? 'Esconder Dica' : 'Dica'}</button>` : ''}</div>
+          ${state.showHint && !doneRound ? `<div class="animate-pop-in rounded-2xl bg-[#FFFBE6] border-2 border-[#F5DF7D] p-3 text-sm font-semibold text-[#6E5104] text-center">💡 Dica mágica: ${matchHint}</div>` : ''}
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-8">
             <div class="space-y-3">${pairs.map((p) => { const m = state.matchedIds.includes(p.id); const s = state.matchLeft === p.id; return `<button ${m ? 'disabled' : ''} onclick="pickMatchLeft('${p.id}')" class="kawaii-btn w-full min-h-[54px] px-5 py-3 rounded-full border-2 font-display text-lg font-bold flex justify-between items-center ${m ? 'bg-[#D4F8E8] border-[#42B883]' : s ? 'bg-[#FFF4BD] border-[#EAB308]' : 'bg-[#EEF8FF] border-[#86CBFA] cursor-pointer'}"><span>${p.left}</span><span>${m ? '✅' : s ? '👉' : '✨'}</span></button>`; }).join('')}</div>
             <div class="space-y-3">${rightSorted.map((p) => { const m = state.matchedIds.includes(p.id); return `<button ${m || !state.matchLeft ? 'disabled' : ''} onclick="pickMatchRight('${p.id}')" class="kawaii-btn w-full min-h-[54px] px-5 py-3 rounded-full border-2 font-display text-lg font-bold flex justify-between items-center ${m ? 'bg-[#D4F8E8] border-[#42B883]' : state.matchLeft ? 'bg-[#FFF0F6] hover:bg-[#FFD6E0] border-[#F49EB6] cursor-pointer' : 'bg-[#FAF6F8] border-[#EADCE2] text-[#8E7A8E]'}"><span>${p.right}</span><span>${m ? '🎀' : '🍬'}</span></button>`; }).join('')}</div>
@@ -1576,22 +1597,27 @@
       } else if (state.gameId === 'mat-missing') {
         const c = grade.matMissing[state.step];
         pct = ((state.step + (state.status === 'correct' ? 1 : 0)) / grade.matMissing.length) * 100;
-        bodyHtml = `<div class="bg-gradient-to-b from-[#FFD1E2] via-[#FFEAF2] to-[#FFF0B8] rounded-3xl border-3 border-[#E84D8A] p-6 sm:p-8 space-y-6">
-          <div class="flex items-center gap-4"><div class="w-16 h-16 rounded-2xl bg-[#FFD6E0] flex items-center justify-center text-4xl">${c.emoji}</div><div><p class="text-sm font-bold text-[#6E5670]">${c.instruction}</p><h3 class="font-display text-xl font-bold">Qual número completa a conta?</h3></div></div>
+        bodyHtml = `<div class="bg-gradient-to-b from-[#FFD1E2] via-[#FFEAF2] to-[#FFF0B8] rounded-3xl border-3 border-[#E84D8A] p-4 sm:p-8 space-y-5">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div class="flex items-center gap-3 sm:gap-4"><div class="w-14 h-14 sm:w-16 sm:h-16 shrink-0 rounded-2xl bg-[#FFD6E0] flex items-center justify-center text-3xl sm:text-4xl">${c.emoji}</div><div><p class="text-sm font-bold text-[#6E5670]">${c.instruction}</p><h3 class="font-display text-xl font-bold">Qual número completa a conta?</h3></div></div>
+            ${state.status !== 'correct' ? `<button onclick="toggleHint('${escHint(c.hint)}')" class="kawaii-btn self-start sm:self-center px-3.5 py-2 rounded-full bg-[#FFF4BD] hover:bg-[#FCEB9C] border-2 border-[#F0D15A] text-[#6E5104] text-xs font-extrabold cursor-pointer shrink-0">💡 ${state.showHint ? 'Esconder Dica' : 'Dica'}</button>` : ''}
+          </div>
+          ${state.showHint && state.status !== 'correct' ? `<div class="animate-pop-in rounded-2xl bg-[#FFFBE6] border-2 border-[#F5DF7D] p-3 text-sm font-semibold text-[#6E5104]">💡 Dica mágica: ${c.hint}</div>` : ''}
           <div class="bg-[#FFFDF9] border-2 border-dashed border-[#F49EB6] rounded-3xl p-6 flex flex-wrap justify-center items-center gap-3">${c.parts.map((pt) => pt === '?' ? `<span class="min-w-[64px] h-14 px-4 rounded-2xl border-2 font-display text-2xl font-bold inline-flex items-center justify-center ${state.status === 'correct' ? 'bg-[#D4F8E8] border-[#42B883]' : 'bg-[#FFF4BD] border-[#E8C547]'}">${state.selectedOption || '?'}</span>` : `<span class="font-display text-2xl sm:text-4xl font-bold">${pt}</span>`).join('')}</div>
           <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">${c.options.map((opt) => `<button onclick="pickMissingOption('${opt}')" class="kawaii-btn min-h-[54px] rounded-full border-2 font-display text-xl font-bold cursor-pointer ${state.status === 'correct' && opt === c.answer ? 'bg-[#D4F8E8] border-[#42B883]' : state.status === 'wrong' && opt === state.selectedOption ? 'bg-[#FFE5EC] border-[#E57393] animate-wobble' : 'bg-[#FFF0F6] hover:bg-[#FFD6E0] border-[#F4B8CC]'}">${opt}</button>`).join('')}</div>
           <div class="flex flex-wrap items-center justify-between gap-3">
-            <div>${state.status === 'correct' ? '<span class="px-4 py-2 rounded-2xl bg-[#D4F8E8] text-[#146B48] font-extrabold">Muito bem! ✨🎀</span>' : state.status === 'wrong' ? '<span class="px-4 py-2 rounded-2xl bg-[#FFF0F4] text-[#9C2D54] font-bold">Quase lá, tente de novo! 🌸</span>' : ''}${state.status !== 'correct' ? `<button onclick="state.showHint=!state.showHint;render()" class="ml-2 px-4 py-2 rounded-full bg-[#FFF4BD] border border-[#F0D15A] text-sm font-bold cursor-pointer">💡 Dica</button>` : ''}</div>
+            <div class="flex flex-wrap items-center gap-2">${state.status === 'correct' ? '<span class="px-4 py-2 rounded-2xl bg-[#D4F8E8] text-[#146B48] font-extrabold">Muito bem! ✨🎀</span>' : state.status === 'wrong' ? '<span class="px-4 py-2 rounded-2xl bg-[#FFF0F4] text-[#9C2D54] font-bold">Quase lá, tente de novo! 🌸</span>' : ''}${state.status !== 'correct' ? `<button onclick="toggleHint('${escHint(c.hint)}')" class="px-4 py-2 rounded-full bg-[#FFF4BD] border-2 border-[#F0D15A] text-[#6E5104] text-sm font-extrabold cursor-pointer">💡 ${state.showHint ? 'Esconder Dica' : 'Dica'}</button>` : ''}</div>
             ${state.status === 'correct' ? `<button onclick="nextStep(${grade.matMissing.length})" class="kawaii-btn px-6 py-3 rounded-full bg-[#D94E7A] text-white font-extrabold cursor-pointer">Próxima →</button>` : ''}
           </div>
-          ${state.showHint && state.status !== 'correct' ? `<div class="rounded-2xl bg-[#FFFBE6] border-2 border-[#F5DF7D] p-3 text-sm font-semibold">💡 ${c.hint}</div>` : ''}
         </div>`;
       } else {
         const c = grade.matCompare[state.step];
         pct = ((state.step + (state.status === 'correct' ? 1 : 0)) / grade.matCompare.length) * 100;
-        bodyHtml = `<div class="bg-gradient-to-b from-[#DEC9FF] via-[#F2EBFF] to-[#CCE9FF] rounded-3xl border-3 border-[#8548E8] p-6 sm:p-8 space-y-6 text-center">
+        bodyHtml = `<div class="bg-gradient-to-b from-[#DEC9FF] via-[#F2EBFF] to-[#CCE9FF] rounded-3xl border-3 border-[#8548E8] p-4 sm:p-8 space-y-5 text-center">
           <div class="text-3xl">${c.emoji}</div>
           <h3 class="font-display text-xl sm:text-2xl font-bold">Compare os dois lados!</h3>
+          ${state.status !== 'correct' ? `<div><button onclick="toggleHint('${escHint(c.hint)}')" class="kawaii-btn px-3.5 py-2 rounded-full bg-[#FFF4BD] hover:bg-[#FCEB9C] border-2 border-[#F0D15A] text-[#6E5104] text-xs font-extrabold cursor-pointer">💡 ${state.showHint ? 'Esconder Dica' : 'Dica'}</button></div>` : ''}
+          ${state.showHint && state.status !== 'correct' ? `<div class="animate-pop-in rounded-2xl bg-[#FFFBE6] border-2 border-[#F5DF7D] p-3 text-sm font-semibold text-[#6E5104] text-left">💡 Dica mágica: ${c.hint}</div>` : ''}
           <div class="flex flex-wrap items-center justify-center gap-4">
             <div class="min-w-[120px] px-6 py-4 rounded-3xl bg-[#C2E7FF] border-2 border-[#86CBFA] font-display text-2xl font-bold text-[#16588E]">${c.left}</div>
             <div class="w-16 h-16 rounded-2xl border-2 font-display text-3xl font-bold flex items-center justify-center ${state.status === 'correct' ? 'bg-[#D4F8E8] border-[#42B883]' : 'bg-[#FFF4BD] border-[#E8C547]'}">${state.selectedOption || '?'}</div>
@@ -1601,10 +1627,9 @@
             ${[{ s: '>', l: 'Maior (>)' }, { s: '=', l: 'Igual (=)' }, { s: '<', l: 'Menor (<)' }].map((it) => `<button onclick="pickCompare('${it.s}')" class="kawaii-btn min-h-[54px] rounded-full border-2 font-display text-lg font-bold cursor-pointer ${state.status === 'correct' && it.s === c.sym ? 'bg-[#D4F8E8] border-[#42B883]' : state.status === 'wrong' && it.s === state.selectedOption ? 'bg-[#FFE5EC] border-[#E57393] animate-wobble' : 'bg-[#F6F0FF] hover:bg-[#E5D4FF] border-[#C7A9F7] text-[#532B94]'}">${it.l}</button>`).join('')}
           </div>
           <div class="flex flex-wrap items-center justify-between gap-3 text-left">
-            <div>${state.status === 'correct' ? '<span class="px-4 py-2 rounded-2xl bg-[#D4F8E8] text-[#146B48] font-extrabold">Muito bem! ✨🎀</span>' : state.status === 'wrong' ? '<span class="px-4 py-2 rounded-2xl bg-[#FFF0F4] text-[#9C2D54] font-bold">Quase lá, tente de novo! 🌸</span>' : ''}${state.status !== 'correct' ? `<button onclick="state.showHint=!state.showHint;render()" class="ml-2 px-4 py-2 rounded-full bg-[#FFF4BD] border border-[#F0D15A] text-sm font-bold cursor-pointer">💡 Dica</button>` : ''}</div>
+            <div class="flex flex-wrap items-center gap-2">${state.status === 'correct' ? '<span class="px-4 py-2 rounded-2xl bg-[#D4F8E8] text-[#146B48] font-extrabold">Muito bem! ✨🎀</span>' : state.status === 'wrong' ? '<span class="px-4 py-2 rounded-2xl bg-[#FFF0F4] text-[#9C2D54] font-bold">Quase lá, tente de novo! 🌸</span>' : ''}${state.status !== 'correct' ? `<button onclick="toggleHint('${escHint(c.hint)}')" class="px-4 py-2 rounded-full bg-[#FFF4BD] border-2 border-[#F0D15A] text-[#6E5104] text-sm font-extrabold cursor-pointer">💡 ${state.showHint ? 'Esconder Dica' : 'Dica'}</button>` : ''}</div>
             ${state.status === 'correct' ? `<button onclick="nextStep(${grade.matCompare.length})" class="kawaii-btn px-6 py-3 rounded-full bg-[#D94E7A] text-white font-extrabold cursor-pointer">Próxima →</button>` : ''}
           </div>
-          ${state.showHint && state.status !== 'correct' ? `<div class="rounded-2xl bg-[#FFFBE6] border-2 border-[#F5DF7D] p-3 text-sm font-semibold text-left">💡 ${c.hint}</div>` : ''}
         </div>`;
       }
 

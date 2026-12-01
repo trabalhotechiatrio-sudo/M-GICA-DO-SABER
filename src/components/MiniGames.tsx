@@ -211,10 +211,10 @@ const QuizGame: React.FC<{
           </div>
         )}
 
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-          <div className="flex flex-col sm:flex-row sm:items-center gap-4">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-4">
+          <div className="flex flex-col sm:flex-row sm:items-center gap-3 sm:gap-4">
             {current.visualEmoji && (
-              <div className="w-16 h-16 shrink-0 rounded-2xl bg-[#FFF4BD] border-2 border-[#F2D15B] flex items-center justify-center text-3xl select-none shadow-2xs">
+              <div className="w-14 h-14 sm:w-16 sm:h-16 shrink-0 rounded-2xl bg-[#FFF4BD] border-2 border-[#F2D15B] flex items-center justify-center text-3xl select-none shadow-2xs">
                 {current.visualEmoji}
               </div>
             )}
@@ -222,21 +222,44 @@ const QuizGame: React.FC<{
               {current.prompt}
             </h3>
           </div>
-          <button
-            type="button"
-            onClick={() =>
-              speakMouseVoice(
-                `${current.readingPassage ? current.readingPassage + '. ' : ''}${current.prompt}`,
-                'greet',
-                voiceEnabled
-              )
-            }
-            className="kawaii-btn self-start sm:self-center inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-[#C2E7FF] hover:bg-[#A6DAFC] border-2 border-[#86CBFA] text-[#16588E] text-xs font-extrabold cursor-pointer shrink-0"
-          >
-            <Volume2 className="w-4 h-4" />
-            <span>Ouvir</span>
-          </button>
+          <div className="flex flex-wrap items-center gap-2 shrink-0">
+            <button
+              type="button"
+              onClick={() =>
+                speakMouseVoice(
+                  `${current.readingPassage ? current.readingPassage + '. ' : ''}${current.prompt}`,
+                  'greet',
+                  voiceEnabled
+                )
+              }
+              className="kawaii-btn inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-[#C2E7FF] hover:bg-[#A6DAFC] border-2 border-[#86CBFA] text-[#16588E] text-xs font-extrabold cursor-pointer shrink-0"
+            >
+              <Volume2 className="w-4 h-4" />
+              <span>Ouvir</span>
+            </button>
+            {status !== 'correct' && (
+              <button
+                type="button"
+                onClick={() => {
+                  playKawaiiSound('click', soundEnabled);
+                  const nextShow = !showHint;
+                  setShowHint(nextShow);
+                  if (nextShow) onReact('thinking', `Dica: ${current.hint}`);
+                }}
+                className="kawaii-btn inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-[#FFF4BD] hover:bg-[#FCEB9C] border-2 border-[#F0D15A] text-[#6E5104] text-xs font-extrabold cursor-pointer shrink-0"
+              >
+                <Lightbulb className="w-4 h-4" />
+                <span>{showHint ? 'Esconder Dica' : 'Dica'}</span>
+              </button>
+            )}
+          </div>
         </div>
+
+        {showHint && status !== 'correct' && (
+          <div className="animate-pop-in rounded-2xl bg-[#FFFBE6] border-2 border-[#F5DF7D] px-4 py-3 text-sm font-semibold text-[#6E5104]">
+            💡 Dica mágica: {current.hint}
+          </div>
+        )}
 
         {current.visualCount && (
           <div className="flex flex-wrap items-center justify-center gap-3 bg-[#FFFDF9] border-2 border-dashed border-[#F49EB6] rounded-2xl p-4">
@@ -308,7 +331,7 @@ const QuizGame: React.FC<{
         </div>
 
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-2">
-          <div className="min-h-[44px] flex items-center">
+          <div className="min-h-[44px] flex flex-wrap items-center gap-2.5">
             {status === 'correct' && (
               <div className="animate-pop-in inline-flex items-center gap-2 px-4 py-2 rounded-2xl bg-[#D4F8E8] border-2 border-[#7ED9B2] text-[#146B48] font-extrabold text-base">
                 <span>Muito bem! ✨🎀</span>
@@ -319,7 +342,7 @@ const QuizGame: React.FC<{
                 <span>Quase lá, tente de novo! 🌸</span>
               </div>
             )}
-            {status === 'idle' && (
+            {status !== 'correct' && (
               <button
                 type="button"
                 onClick={() => {
@@ -347,12 +370,6 @@ const QuizGame: React.FC<{
             </button>
           )}
         </div>
-
-        {showHint && status !== 'correct' && (
-          <div className="animate-pop-in rounded-2xl bg-[#FFFBE6] border-2 border-[#F5DF7D] px-4 py-3 text-sm font-semibold text-[#6E5104]">
-            💡 Dica mágica: {current.hint}
-          </div>
-        )}
       </div>
     </div>
   );
@@ -554,10 +571,10 @@ const WordBuilderGame: React.FC<{
         </div>
       </div>
 
-      <div className="bg-gradient-to-b from-[#DEC9FF] via-[#EFE5FF] to-[#FFE0EE] rounded-3xl border-3 border-[#8548E8] p-6 sm:p-8 shadow-md space-y-6">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-          <div className="flex items-center gap-4">
-            <div className="w-16 h-16 shrink-0 rounded-2xl bg-[#E5D4FF] border-2 border-[#C7A9F7] flex items-center justify-center text-4xl select-none">
+      <div className="bg-gradient-to-b from-[#DEC9FF] via-[#EFE5FF] to-[#FFE0EE] rounded-3xl border-3 border-[#8548E8] p-4 sm:p-8 shadow-md space-y-5 sm:space-y-6">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-4">
+          <div className="flex items-center gap-3 sm:gap-4">
+            <div className="w-14 h-14 sm:w-16 sm:h-16 shrink-0 rounded-2xl bg-[#E5D4FF] border-2 border-[#C7A9F7] flex items-center justify-center text-3xl sm:text-4xl select-none">
               {current.clueEmoji}
             </div>
             <div>
@@ -569,15 +586,38 @@ const WordBuilderGame: React.FC<{
               </h3>
             </div>
           </div>
-          <button
-            type="button"
-            onClick={() => speakMouseVoice(current.instruction, 'greet', voiceEnabled)}
-            className="kawaii-btn self-start sm:self-center inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-[#C2E7FF] hover:bg-[#A6DAFC] border-2 border-[#86CBFA] text-[#16588E] text-xs font-extrabold cursor-pointer shrink-0"
-          >
-            <Volume2 className="w-4 h-4" />
-            <span>Ouvir</span>
-          </button>
+          <div className="flex flex-wrap items-center gap-2 shrink-0">
+            <button
+              type="button"
+              onClick={() => speakMouseVoice(current.instruction, 'greet', voiceEnabled)}
+              className="kawaii-btn inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-[#C2E7FF] hover:bg-[#A6DAFC] border-2 border-[#86CBFA] text-[#16588E] text-xs font-extrabold cursor-pointer shrink-0"
+            >
+              <Volume2 className="w-4 h-4" />
+              <span>Ouvir</span>
+            </button>
+            {status !== 'correct' && (
+              <button
+                type="button"
+                onClick={() => {
+                  playKawaiiSound('click', soundEnabled);
+                  const nextShow = !showHint;
+                  setShowHint(nextShow);
+                  if (nextShow) onReact('thinking', `Dica: ${current.hint}`);
+                }}
+                className="kawaii-btn inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-[#FFF4BD] hover:bg-[#FCEB9C] border-2 border-[#F0D15A] text-[#6E5104] text-xs font-extrabold cursor-pointer shrink-0"
+              >
+                <Lightbulb className="w-4 h-4" />
+                <span>{showHint ? 'Esconder Dica' : 'Dica'}</span>
+              </button>
+            )}
+          </div>
         </div>
+
+        {showHint && status !== 'correct' && (
+          <div className="animate-pop-in rounded-2xl bg-[#FFFBE6] border-2 border-[#F5DF7D] px-4 py-3 text-sm font-semibold text-[#6E5104]">
+            💡 Dica mágica: {current.hint}
+          </div>
+        )}
 
         <div className="bg-[#FFFDF9] border-2 border-dashed border-[#C7A9F7] rounded-3xl p-6 flex flex-wrap items-center justify-center gap-2 min-h-[104px]">
           {current.mode === 'missing' ? (
@@ -701,12 +741,6 @@ const WordBuilderGame: React.FC<{
             </button>
           )}
         </div>
-
-        {showHint && status !== 'correct' && (
-          <div className="animate-pop-in rounded-2xl bg-[#FFFBE6] border-2 border-[#F5DF7D] px-4 py-3 text-sm font-semibold text-[#6E5104]">
-            💡 Dica mágica: {current.hint}
-          </div>
-        )}
       </div>
     </div>
   );
@@ -744,12 +778,14 @@ const TrueFalseGame: React.FC<{
   const [status, setStatus] = useState<'idle' | 'correct' | 'wrong'>(
     initialSession?.status ?? 'idle'
   );
+  const [showHint, setShowHint] = useState(false);
   const [score, setScore] = useState(initialSession?.score ?? 0);
   const [hadWrong, setHadWrong] = useState(initialSession?.hadWrong ?? false);
   const [confetti, setConfetti] = useState(false);
 
   const current = challenges[index];
   const progressPct = ((index + (status === 'correct' ? 1 : 0)) / challenges.length) * 100;
+  const trueFalseTip = 'Leia a frase com calma! Observe a ortografia, os números ou o sentido da frase inteira.';
 
   const handlePick = (choice: boolean) => {
     if (status === 'correct') return;
@@ -796,6 +832,7 @@ const TrueFalseGame: React.FC<{
       setIndex(nextIndex);
       setPicked(null);
       setStatus('idle');
+      setShowHint(false);
       setHadWrong(false);
       onSaveSession(
         makeSession({
@@ -830,8 +867,8 @@ const TrueFalseGame: React.FC<{
         </div>
       </div>
 
-      <div className="bg-gradient-to-b from-[#B8F7DA] via-[#E3FCF0] to-[#FFF2B2] rounded-3xl border-3 border-[#19A86A] p-6 sm:p-8 shadow-md space-y-6 text-center">
-        <div className="mx-auto w-20 h-20 rounded-3xl bg-[#D4F8E8] border-2 border-[#7ED9B2] flex items-center justify-center text-4xl select-none">
+      <div className="bg-gradient-to-b from-[#B8F7DA] via-[#E3FCF0] to-[#FFF2B2] rounded-3xl border-3 border-[#19A86A] p-4 sm:p-8 shadow-md space-y-5 sm:space-y-6 text-center">
+        <div className="mx-auto w-16 h-16 sm:w-20 sm:h-20 rounded-3xl bg-[#D4F8E8] border-2 border-[#7ED9B2] flex items-center justify-center text-3xl sm:text-4xl select-none">
           {current.emoji}
         </div>
 
@@ -840,15 +877,38 @@ const TrueFalseGame: React.FC<{
           <h3 className="font-display text-2xl sm:text-3xl font-bold text-[#3D2C3E] max-w-xl mx-auto leading-snug">
             {current.statement}
           </h3>
-          <button
-            type="button"
-            onClick={() => speakMouseVoice(current.statement, 'greet', voiceEnabled)}
-            className="kawaii-btn inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-[#C2E7FF] hover:bg-[#A6DAFC] border-2 border-[#86CBFA] text-[#16588E] text-xs font-extrabold cursor-pointer"
-          >
-            <Volume2 className="w-3.5 h-3.5" />
-            <span>Ouvir Frase</span>
-          </button>
+          <div className="flex flex-wrap items-center justify-center gap-2 pt-1">
+            <button
+              type="button"
+              onClick={() => speakMouseVoice(current.statement, 'greet', voiceEnabled)}
+              className="kawaii-btn inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-[#C2E7FF] hover:bg-[#A6DAFC] border-2 border-[#86CBFA] text-[#16588E] text-xs font-extrabold cursor-pointer"
+            >
+              <Volume2 className="w-3.5 h-3.5" />
+              <span>Ouvir Frase</span>
+            </button>
+            {status !== 'correct' && (
+              <button
+                type="button"
+                onClick={() => {
+                  playKawaiiSound('click', soundEnabled);
+                  const nextShow = !showHint;
+                  setShowHint(nextShow);
+                  if (nextShow) onReact('thinking', trueFalseTip);
+                }}
+                className="kawaii-btn inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-[#FFF4BD] hover:bg-[#FCEB9C] border-2 border-[#F0D15A] text-[#6E5104] text-xs font-extrabold cursor-pointer"
+              >
+                <Lightbulb className="w-3.5 h-3.5" />
+                <span>{showHint ? 'Esconder Dica' : 'Dica'}</span>
+              </button>
+            )}
+          </div>
         </div>
+
+        {showHint && status !== 'correct' && (
+          <div className="animate-pop-in rounded-2xl bg-[#FFFBE6] border-2 border-[#F5DF7D] px-4 py-3 text-sm font-semibold text-[#6E5104] text-left">
+            💡 Dica mágica: {trueFalseTip}
+          </div>
+        )}
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 max-w-lg mx-auto">
           <button
@@ -941,10 +1001,17 @@ const MatchingGame: React.FC<{
   const [selectedLeft, setSelectedLeft] = useState<string | null>(null);
   const [matchedIds, setMatchedIds] = useState<string[]>(initialSession?.matchedIds ?? []);
   const [feedback, setFeedback] = useState<'idle' | 'correct' | 'wrong'>('idle');
+  const [showHint, setShowHint] = useState(false);
   const [mistakes, setMistakes] = useState(initialSession?.mistakes ?? 0);
   const [confetti, setConfetti] = useState(false);
 
   const pairs = rounds[roundIdx];
+  const hintPair =
+    (selectedLeft && pairs.find((p) => p.id === selectedLeft && !matchedIds.includes(p.id))) ||
+    pairs.find((p) => !matchedIds.includes(p.id));
+  const matchHintText = hintPair
+    ? `Ligue "${hintPair.left}" com "${hintPair.right}"!`
+    : 'Todos os pares desta rodada já foram ligados!';
 
   const shuffledRight = useMemo(() => {
     if (pairs.length === 5) {
@@ -976,6 +1043,7 @@ const MatchingGame: React.FC<{
       setMatchedIds(nextMatched);
       setSelectedLeft(null);
       setFeedback('correct');
+      setShowHint(false);
       playKawaiiSound('correct', soundEnabled);
       onReact('celebrate');
       setConfetti(true);
@@ -1014,6 +1082,7 @@ const MatchingGame: React.FC<{
       setMatchedIds([]);
       setSelectedLeft(null);
       setFeedback('idle');
+      setShowHint(false);
       onSaveSession(
         makeSession({
           matchRound: nextRound,
@@ -1046,15 +1115,38 @@ const MatchingGame: React.FC<{
         </div>
       </div>
 
-      <div className="bg-gradient-to-b from-[#BDE4FF] via-[#E5F4FF] to-[#FFE1EE] rounded-3xl border-3 border-[#1F90E0] p-6 sm:p-8 shadow-md space-y-6">
-        <div className="text-center space-y-1">
+      <div className="bg-gradient-to-b from-[#BDE4FF] via-[#E5F4FF] to-[#FFE1EE] rounded-3xl border-3 border-[#1F90E0] p-4 sm:p-8 shadow-md space-y-5 sm:space-y-6">
+        <div className="text-center space-y-2">
           <h3 className="font-display text-xl sm:text-2xl font-semibold text-[#3D2C3E]">
             {subtitle}
           </h3>
           <p className="text-sm font-semibold text-[#6E5670]">
             1º clique em um cartão da esquerda, depois clique no par correspondente da direita.
           </p>
+          {!isRoundFinished && (
+            <div className="pt-1">
+              <button
+                type="button"
+                onClick={() => {
+                  playKawaiiSound('click', soundEnabled);
+                  const nextShow = !showHint;
+                  setShowHint(nextShow);
+                  if (nextShow) onReact('thinking', `Dica: ${matchHintText}`);
+                }}
+                className="kawaii-btn inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-[#FFF4BD] hover:bg-[#FCEB9C] border-2 border-[#F0D15A] text-[#6E5104] text-xs font-extrabold cursor-pointer"
+              >
+                <Lightbulb className="w-4 h-4" />
+                <span>{showHint ? 'Esconder Dica' : 'Dica'}</span>
+              </button>
+            </div>
+          )}
         </div>
+
+        {showHint && !isRoundFinished && (
+          <div className="animate-pop-in rounded-2xl bg-[#FFFBE6] border-2 border-[#F5DF7D] px-4 py-3 text-sm font-semibold text-[#6E5104] text-center">
+            💡 Dica mágica: {matchHintText}
+          </div>
+        )}
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-8 items-start">
           <div className="space-y-3">
@@ -1257,10 +1349,10 @@ const MathMissingGame: React.FC<{
         </div>
       </div>
 
-      <div className="bg-gradient-to-b from-[#FFD1E2] via-[#FFEAF2] to-[#FFF0B8] rounded-3xl border-3 border-[#E84D8A] p-6 sm:p-8 shadow-md space-y-6">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-          <div className="flex items-center gap-4">
-            <div className="w-16 h-16 shrink-0 rounded-2xl bg-[#FFD6E0] border-2 border-[#F59DB6] flex items-center justify-center text-4xl select-none">
+      <div className="bg-gradient-to-b from-[#FFD1E2] via-[#FFEAF2] to-[#FFF0B8] rounded-3xl border-3 border-[#E84D8A] p-4 sm:p-8 shadow-md space-y-5 sm:space-y-6">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-4">
+          <div className="flex items-center gap-3 sm:gap-4">
+            <div className="w-14 h-14 sm:w-16 sm:h-16 shrink-0 rounded-2xl bg-[#FFD6E0] border-2 border-[#F59DB6] flex items-center justify-center text-3xl sm:text-4xl select-none">
               {current.emoji}
             </div>
             <div>
@@ -1270,17 +1362,40 @@ const MathMissingGame: React.FC<{
               </h3>
             </div>
           </div>
-          <button
-            type="button"
-            onClick={() =>
-              speakMouseVoice(`${current.instruction} Qual número completa a conta?`, 'greet', voiceEnabled)
-            }
-            className="kawaii-btn self-start sm:self-center inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-[#C2E7FF] hover:bg-[#A6DAFC] border-2 border-[#86CBFA] text-[#16588E] text-xs font-extrabold cursor-pointer shrink-0"
-          >
-            <Volume2 className="w-4 h-4" />
-            <span>Ouvir</span>
-          </button>
+          <div className="flex flex-wrap items-center gap-2 shrink-0">
+            <button
+              type="button"
+              onClick={() =>
+                speakMouseVoice(`${current.instruction} Qual número completa a conta?`, 'greet', voiceEnabled)
+              }
+              className="kawaii-btn inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-[#C2E7FF] hover:bg-[#A6DAFC] border-2 border-[#86CBFA] text-[#16588E] text-xs font-extrabold cursor-pointer shrink-0"
+            >
+              <Volume2 className="w-4 h-4" />
+              <span>Ouvir</span>
+            </button>
+            {status !== 'correct' && (
+              <button
+                type="button"
+                onClick={() => {
+                  playKawaiiSound('click', soundEnabled);
+                  const nextShow = !showHint;
+                  setShowHint(nextShow);
+                  if (nextShow) onReact('thinking', `Dica: ${current.hint}`);
+                }}
+                className="kawaii-btn inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-[#FFF4BD] hover:bg-[#FCEB9C] border-2 border-[#F0D15A] text-[#6E5104] text-xs font-extrabold cursor-pointer shrink-0"
+              >
+                <Lightbulb className="w-4 h-4" />
+                <span>{showHint ? 'Esconder Dica' : 'Dica'}</span>
+              </button>
+            )}
+          </div>
         </div>
+
+        {showHint && status !== 'correct' && (
+          <div className="animate-pop-in rounded-2xl bg-[#FFFBE6] border-2 border-[#F5DF7D] px-4 py-3 text-sm font-semibold text-[#6E5104]">
+            💡 Dica mágica: {current.hint}
+          </div>
+        )}
 
         <div className="bg-[#FFFDF9] border-2 border-dashed border-[#F49EB6] rounded-3xl p-6 flex flex-wrap items-center justify-center gap-3">
           {current.parts.map((part, i) => {
@@ -1367,12 +1482,6 @@ const MathMissingGame: React.FC<{
             </button>
           )}
         </div>
-
-        {showHint && status !== 'correct' && (
-          <div className="animate-pop-in rounded-2xl bg-[#FFFBE6] border-2 border-[#F5DF7D] px-4 py-3 text-sm font-semibold text-[#6E5104]">
-            💡 Dica mágica: {current.hint}
-          </div>
-        )}
       </div>
     </div>
   );
@@ -1507,13 +1616,36 @@ const MathCompareGame: React.FC<{
         </div>
       </div>
 
-      <div className="bg-gradient-to-b from-[#DEC9FF] via-[#F2EBFF] to-[#CCE9FF] rounded-3xl border-3 border-[#8548E8] p-6 sm:p-8 shadow-md space-y-6 text-center">
-        <div className="space-y-1">
+      <div className="bg-gradient-to-b from-[#DEC9FF] via-[#F2EBFF] to-[#CCE9FF] rounded-3xl border-3 border-[#8548E8] p-4 sm:p-8 shadow-md space-y-5 sm:space-y-6 text-center">
+        <div className="space-y-2">
           <span className="text-3xl select-none">{current.emoji}</span>
           <h3 className="font-display text-xl sm:text-2xl font-bold text-[#3D2C3E]">
             Compare os dois lados! O da esquerda é maior, igual ou menor?
           </h3>
+          {status !== 'correct' && (
+            <div className="pt-1">
+              <button
+                type="button"
+                onClick={() => {
+                  playKawaiiSound('click', soundEnabled);
+                  const nextShow = !showHint;
+                  setShowHint(nextShow);
+                  if (nextShow) onReact('thinking', `Dica: ${current.hint}`);
+                }}
+                className="kawaii-btn inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-[#FFF4BD] hover:bg-[#FCEB9C] border-2 border-[#F0D15A] text-[#6E5104] text-xs font-extrabold cursor-pointer"
+              >
+                <Lightbulb className="w-4 h-4" />
+                <span>{showHint ? 'Esconder Dica' : 'Dica'}</span>
+              </button>
+            </div>
+          )}
         </div>
+
+        {showHint && status !== 'correct' && (
+          <div className="animate-pop-in rounded-2xl bg-[#FFFBE6] border-2 border-[#F5DF7D] px-4 py-3 text-sm font-semibold text-[#6E5104] text-left">
+            💡 Dica mágica: {current.hint}
+          </div>
+        )}
 
         <div className="flex flex-wrap items-center justify-center gap-4 sm:gap-6 py-2">
           <div className="min-w-[130px] px-6 py-4 rounded-3xl bg-[#C2E7FF] border-2 border-[#86CBFA] font-display text-2xl sm:text-3xl font-bold text-[#16588E] tabular-nums">
@@ -1596,12 +1728,6 @@ const MathCompareGame: React.FC<{
             </button>
           )}
         </div>
-
-        {showHint && status !== 'correct' && (
-          <div className="animate-pop-in rounded-2xl bg-[#FFFBE6] border-2 border-[#F5DF7D] px-4 py-3 text-sm font-semibold text-[#6E5104] text-left">
-            💡 Dica mágica: {current.hint}
-          </div>
-        )}
       </div>
     </div>
   );
@@ -1735,7 +1861,7 @@ export const MiniGameStage: React.FC<MiniGameProps> = ({
 
       {/* Interactive Cartoon Mouse Buddy with Live Emotional Reactions */}
       <div
-        className={`rounded-3xl border-3 px-4 py-3 flex flex-col sm:flex-row items-center gap-4 shadow-md transition-colors ${
+        className={`rounded-3xl border-3 px-3.5 py-2.5 sm:px-4 sm:py-3 flex flex-wrap sm:flex-nowrap items-center gap-3 sm:gap-4 shadow-md transition-colors ${
           mouseMood === 'celebrate' || mouseMood === 'party'
             ? 'bg-gradient-to-r from-[#FFE066] via-[#8AEBC0] to-[#FFA6C9] border-[#19A86A]'
             : mouseMood === 'oops'
@@ -1749,13 +1875,13 @@ export const MiniGameStage: React.FC<MiniGameProps> = ({
           type="button"
           onClick={() => triggerMouseReaction('greet')}
           title="Toque no amiguinho para conversar!"
-          className="kawaii-btn shrink-0 rounded-full bg-white p-1.5 border-2 border-[#3D2C3E]/15 cursor-pointer focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#FFD6E0]"
+          className="kawaii-btn shrink-0 rounded-full bg-white p-1 sm:p-1.5 border-2 border-[#3D2C3E]/15 cursor-pointer focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#FFD6E0]"
         >
-          <KawaiiCartoonMouse mood={mouseMood} className="w-20 h-20" />
+          <KawaiiCartoonMouse mood={mouseMood} className="w-14 h-14 sm:w-20 sm:h-20" />
         </button>
 
-        <div className="flex-1 text-center sm:text-left space-y-1">
-          <div className="flex flex-wrap items-center justify-center sm:justify-start gap-2">
+        <div className="flex-1 min-w-[160px] text-left space-y-1">
+          <div className="flex flex-wrap items-center gap-2">
             <span className="text-xs font-extrabold uppercase tracking-wide text-[#8A1143] bg-white px-2.5 py-0.5 rounded-full border border-[#E84D8A]">
               🐱 Gatinha Mágica
             </span>
@@ -1765,7 +1891,7 @@ export const MiniGameStage: React.FC<MiniGameProps> = ({
               </span>
             )}
           </div>
-          <p className="font-display text-base sm:text-lg font-semibold text-[#3D2C3E] leading-snug">
+          <p className="font-display text-sm sm:text-lg font-semibold text-[#3D2C3E] leading-snug">
             “{mouseSpeech}”
           </p>
         </div>
@@ -1773,7 +1899,7 @@ export const MiniGameStage: React.FC<MiniGameProps> = ({
         <button
           type="button"
           onClick={() => triggerMouseReaction('greet')}
-          className="kawaii-btn inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-[#FFE066] hover:bg-[#FFD43B] border-2 border-[#E59F00] text-[#5C3D00] text-xs font-extrabold cursor-pointer shrink-0"
+          className="kawaii-btn inline-flex items-center gap-1.5 px-3 sm:px-3.5 py-1.5 sm:py-2 rounded-full bg-[#FFE066] hover:bg-[#FFD43B] border-2 border-[#E59F00] text-[#5C3D00] text-xs font-extrabold cursor-pointer shrink-0 ml-auto"
         >
           <Volume2 className="w-4 h-4" />
           <span>Falar!</span>
